@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "豆包自用完整使用统计",
+  "version": "3.0",
+  "description": "本地记录豆包完整问答、使用时长、会话与消息类型，数据仅保存在当前浏览器",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.doubao.com/*"],
+      "js": ["shared.js", "content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_width": 480,
+    "default_height": 650
+  }
+}
