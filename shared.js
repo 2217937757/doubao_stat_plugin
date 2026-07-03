@@ -151,8 +151,6 @@
     } catch (error) {
       // 忽略自定义事件派发失败的场景（极少见），仍然保持控制台提示。
     }
-
-    console.warn("扩展上下文已失效，请刷新豆包页面后继续使用插件。");
   }
 
   function getStorageApi() {

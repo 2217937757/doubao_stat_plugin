@@ -199,6 +199,10 @@ button:hover {
 }
 
 .heatmap-wrap {
+  --heatmap-cell-size: 12px;
+  --heatmap-gap: 4px;
+  --heatmap-months-height: 14px;
+  --heatmap-months-gap: 6px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -213,8 +217,9 @@ button:hover {
 
 .heatmap-weekdays {
   display: grid;
-  grid-template-rows: repeat(7, 12px);
-  gap: 4px;
+  grid-template-rows: repeat(7, var(--heatmap-cell-size));
+  gap: var(--heatmap-gap);
+  padding-top: calc(var(--heatmap-months-height) + var(--heatmap-months-gap));
   color: #6b7280;
   font-size: 10px;
   line-height: 12px;
@@ -223,11 +228,12 @@ button:hover {
 .heatmap-months {
   display: grid;
   align-items: end;
-  column-gap: 4px;
+  column-gap: var(--heatmap-gap);
   color: #6b7280;
   font-size: 10px;
   line-height: 12px;
-  height: 14px;
+  height: var(--heatmap-months-height);
+  overflow: hidden;
 }
 
 .heatmap-month {
@@ -237,8 +243,8 @@ button:hover {
 .heatmap-grid {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(7, 12px);
-  gap: 4px;
+  grid-template-rows: repeat(7, var(--heatmap-cell-size));
+  gap: var(--heatmap-gap);
 }
 
 .heatmap-scroll {
@@ -250,12 +256,12 @@ button:hover {
 .heatmap-scroll-inner {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--heatmap-months-gap);
 }
 
 .heatmap-cell {
-  width: 12px;
-  height: 12px;
+  width: var(--heatmap-cell-size);
+  height: var(--heatmap-cell-size);
   border-radius: 3px;
   border: 1px solid rgba(27, 31, 35, 0.08);
   background: #ebedf0;
@@ -302,19 +308,20 @@ button:hover {
 
 .heatmap-tooltip {
   position: fixed;
-  z-index: 2147483647;
+  z-index: 2147483647 !important; /* 确保只有这一个层级在最顶端 */
   max-width: 260px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(17, 24, 39, 0.92);
-  color: #ffffff;
+  background: #111827 !important; /* 使用纯色代替 rgba，防止透明层重叠导致的变白 */
+  color: #ffffff !important;
   font-size: 12px;
   line-height: 1.45;
   white-space: pre-line;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms ease;
+  border: none !important; /* 确保没有白色的边框或者阴影重叠 */
 }
 
 .record-list {

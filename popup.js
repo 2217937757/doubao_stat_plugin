@@ -99,15 +99,12 @@ function positionTooltip(tooltipElement, mouseEvent) {
 function bindHeatmapTooltip() {
   const heatmapGrid = document.getElementById("heatmapGrid");
   const tooltip = document.getElementById("heatmapTooltip");
-
   if (!heatmapGrid || !tooltip) {
     return;
   }
-
   if (heatmapGrid.dataset.tooltipBound === "1") {
     return;
   }
-
   heatmapGrid.dataset.tooltipBound = "1";
 
   heatmapGrid.addEventListener("mousemove", (event) => {
@@ -116,20 +113,16 @@ function bindHeatmapTooltip() {
       return;
     }
 
-    if (!target.classList.contains("heatmap-cell")) {
+    // 修改点：增加对 data-date 的存在性检查，过滤掉图例（legend）中的 cell
+    if (!target.classList.contains("heatmap-cell") || !target.getAttribute("data-date")) {
       tooltip.style.opacity = "0";
       return;
     }
 
-    const dateKey = target.dataset.date;
-    const count = Number(target.dataset.count || 0);
-    const sessions = Number(target.dataset.sessions || 0);
-    const activeSeconds = Number(target.dataset.activeSeconds || 0);
-
-    if (!dateKey) {
-      tooltip.style.opacity = "0";
-      return;
-    }
+    const dateKey = target.getAttribute("data-date");
+    const count = Number(target.getAttribute("data-count") || 0);
+    const sessions = Number(target.getAttribute("data-sessions") || 0);
+    const activeSeconds = Number(target.getAttribute("data-active-seconds") || 0);
 
     tooltip.textContent = formatTooltipText({
       dateKey,
@@ -137,11 +130,9 @@ function bindHeatmapTooltip() {
       sessions,
       activeSeconds,
     });
-
     tooltip.style.opacity = "1";
     positionTooltip(tooltip, event);
   });
-
   heatmapGrid.addEventListener("mouseleave", () => {
     tooltip.style.opacity = "0";
   });
@@ -184,6 +175,11 @@ function renderHeatmap(state, rangeDays) {
     return;
   }
 
+  // 【核心修复 1】：在渲染新内容前，强制清空容器内的所有 HTML。
+  // 这可以防止因为某些逻辑导致的“旧数据叠加到新数据上”的情况。
+  heatmapGrid.innerHTML = "";
+  heatmapMonths.innerHTML = "";
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -212,18 +208,15 @@ function renderHeatmap(state, rangeDays) {
   }
 
   const weeks = Math.ceil(days.length / 7);
-  heatmapGrid.style.gridTemplateColumns = `repeat(${weeks}, 12px)`;
+  heatmapGrid.style.gridTemplateColumns = `repeat(${weeks}, var(--heatmap-cell-size))`;
 
-  heatmapGrid.innerHTML = days
+  const gridHtml = days
     .map((item) => {
       const level = getActivityLevel(item.count);
-      const title = `${item.dateKey}：活跃 ${item.count} 次`;
       const inRange = item.date >= startDate && item.date <= endDate;
-
       return `
         <span
           class="heatmap-cell level-${level}${inRange ? "" : " is-outside"}"
-          title="${title}"
           data-date="${item.dateKey}"
           data-count="${item.count}"
           data-sessions="${item.sessions}"
@@ -232,6 +225,9 @@ function renderHeatmap(state, rangeDays) {
       `;
     })
     .join("");
+    
+      // 赋值给 DOM
+  heatmapGrid.innerHTML = gridHtml;
 
   const monthLabels = [];
   for (let weekIndex = 0; weekIndex < weeks; weekIndex += 1) {
@@ -244,14 +240,21 @@ function renderHeatmap(state, rangeDays) {
     }
   }
 
-  heatmapMonths.style.gridTemplateColumns = `repeat(${weeks}, 12px)`;
+  heatmapMonths.style.gridTemplateColumns = `repeat(${weeks}, var(--heatmap-cell-size))`;
   heatmapMonths.innerHTML = monthLabels
+
     .map((item) => {
       const column = clamp(item.weekIndex + 1, 1, weeks);
       return `<span class="heatmap-month" style="grid-column:${column};">${item.label}</span>`;
     })
     .join("");
 
+      // 【核心修复 2】：在渲染完成后，确保 tooltip 被重置。
+  const tooltip = document.getElementById("heatmapTooltip");
+  if (tooltip) {
+    tooltip.style.opacity = "0";
+  }
+  
   bindHeatmapTooltip();
 }
 
